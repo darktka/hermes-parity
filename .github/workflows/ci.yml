@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shell syntax
+        run: |
+          sh -n install.sh scripts/mnemosyne_mcp.sh scripts/install_scheduler.sh
+          bash -n scripts/memory_distill.sh
+
+      - name: Python syntax
+        run: python3 -m compileall -q scripts
+
+      - name: Manifest JSON
+        run: |
+          python3 -m json.tool plugin.json > /dev/null
+          python3 -m json.tool mcp.json > /dev/null
+
+      - name: Hook smoke test (local mode, no mnemosyne)
+        run: |
+          VH=$(mktemp -d)
+          mkdir -p "$VH/memory"
+          printf '# Profile\nCI test user, prefers concise replies.\n' > "$VH/memory/USER.md"
+          printf 'Durable fact for CI.\n' > "$VH/memory/MEMORY.md"
+          echo '{"session_id":"ci","cwd":"/tmp","source":"startup"}' \
+            | VIBE_HOME="$VH" HERMES_PARITY_MEMORY=local python3 scripts/mnemosyne_inject.py \
+            | grep -q "USER.md" || { echo "local-mode injection failed"; exit 1; }
+          echo '{"prompt":"test"}' \
+            | VIBE_HOME="$VH" HERMES_PARITY_MEMORY=local python3 scripts/mnemosyne_pre_agent.py \
+            > /dev/null
+          echo '{"response_text":"ci turn"}' \
+            | VIBE_HOME="$VH" HERMES_PARITY_MEMORY=local python3 scripts/mnemosyne_capture.py
+          echo '{"session_id":"ci","cwd":"/tmp"}' \
+            | VIBE_HOME="$VH" python3 scripts/session_log.py start
+          grep -q "ci" "$VH/session-log.md" || { echo "session log not written"; exit 1; }
+          echo "smoke OK"

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hermes-parity",
+  "version": "0.2.0",
+  "description": "Hermes-Agent-style memory, skills and habits for Mistral Vibe: Mnemosyne persistent memory (MCP + auto recall/store hooks) with a local-file fallback (USER.md + MEMORY.md), self-contained DB under ~/.vibe/memory, Hermes-principles system prompt, session logging.",
+  "author": {
+    "name": "/u/darktka",
+    "url": "https://github.com/darktka"
+  },
+  "homepage": "https://github.com/darktka/hermes-parity",
+  "repository": "https://github.com/darktka/hermes-parity",
+  "license": "MIT",
+  "keywords": ["memory", "mnemosyne", "hermes", "hooks", "skills", "persistence"],
+  "extensions": {
+    "ai.mistral.vibe": {
+      "schemaVersion": 1,
+      "displayName": "Hermes Parity",
+      "defaultEnabled": true
+    }
+  }
+}

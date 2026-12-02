@@ -1,0 +1,55 @@
+# Hermes-parity plugin hooks for Vibe (loaded from ~/.vibe/plugins/hermes-parity/).
+# PLUGIN_ROOT is set by Vibe to this plugin's directory; scripts live in $PLUGIN_ROOT/scripts.
+# Memory pipeline: session_start inject -> pre_agent recall -> post_agent capture ->
+# scheduled distillation (see scripts/memory_distill.sh).
+
+[[hooks]]
+name = "mnemosyne-session-inject"
+type = "session_start"
+command = "python3 $PLUGIN_ROOT/scripts/mnemosyne_inject.py"
+description = "Inject relevant Mnemosyne memories at session start"
+
+[[hooks]]
+name = "mnemosyne-pre-agent"
+type = "pre_agent"
+match = "main"
+command = "python3 $PLUGIN_ROOT/scripts/mnemosyne_pre_agent.py"
+description = "Recall Mnemosyne memories relevant to each user prompt"
+
+[[hooks]]
+name = "mnemosyne-capture"
+type = "post_agent"
+match = "main"
+command = "python3 $PLUGIN_ROOT/scripts/mnemosyne_capture.py"
+description = "Store a turn gist into Mnemosyne after each turn"
+
+[[hooks]]
+name = "memory-capture"
+type = "post_agent"
+command = "python3 $PLUGIN_ROOT/scripts/memory_distill_hook.py"
+description = "Append session turns to the raw memory log"
+
+[[hooks]]
+name = "memory-inject-log"
+type = "session_start"
+command = "python3 $PLUGIN_ROOT/scripts/memory_inject.py"
+description = "Log memory load at session start"
+
+[[hooks]]
+name = "session-log-start"
+type = "session_start"
+command = "python3 $PLUGIN_ROOT/scripts/session_log.py start"
+description = "Append session start to the session log"
+
+[[hooks]]
+name = "session-log-end"
+type = "session_end"
+command = "python3 $PLUGIN_ROOT/scripts/session_log.py end"
+description = "Append session end to the session log"
+
+[[hooks]]
+name = "hermes-memory-nudge"
+type = "post_agent"
+match = "main"
+command = "python3 $PLUGIN_ROOT/scripts/hermes_memory.py"
+description = "After each turn, append a one-line note to ~/.vibe/hermes-memory.log"
